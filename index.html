@@ -1,0 +1,268 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laws of Arrest — 40Q Interactive Quiz</title>
+  <style>
+    :root { --bg:#0b0f14; --card:#121821; --ink:#e8eef6; --muted:#9fb0c6; --accent:#58a6ff; --ok:#2ecc71; --bad:#ff4757; }
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+    .wrap{max-width:980px;margin:40px auto;padding:0 16px;}
+    header{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+    h1{font-size:28px;margin:0;letter-spacing:.2px}
+    .sub{color:var(--muted);font-size:14px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px}
+    button{background:var(--accent);border:none;color:white;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.secondary{background:#243041;color:var(--ink)}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    .card{background:var(--card);border:1px solid #1b2533;border-radius:14px;padding:16px}
+    .qhead{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+    .badge{background:#213047;color:#a6c8ff;border:1px solid #2b3b54;padding:2px 8px;border-radius:999px;font-size:12px;}
+    .qtext{font-size:16px;line-height:1.45;margin:4px 0 10px}
+    .opts{display:grid;gap:8px}
+    label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #233146;border-radius:10px;cursor:pointer}
+    label.opt:hover{border-color:#375274}
+    input[type=radio]{margin-top:3px}
+    .explain{margin-top:10px;padding:10px;border-radius:10px;background:#152033;border:1px dashed #2c3f5c;display:none}
+    .explain.ok{border-color:var(--ok)}
+    .explain.bad{border-color:var(--bad)}
+    .answer-key{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:#0d131b;border:1px solid #1b2533;border-radius:12px;padding:12px}
+    .sticky-bar{position:sticky;top:0;background:linear-gradient(180deg,#0b0f14 80%,#0b0f1400);padding:10px 0 14px;z-index:10}
+    .score{font-weight:700}
+    details[open] summary{opacity:.7}
+    summary{cursor:pointer;color:var(--muted)}
+    .foot{color:#7f96b3;font-size:12px;margin-top:24px}
+    .correct{outline:2px solid var(--ok)}
+    .incorrect{outline:2px solid var(--bad)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>LAWS OF ARREST — 40‑Question Interactive Quiz</h1>
+      <div class="sub">Covers every section of the PDF. Multiple‑choice only. Tricky on purpose. Shows explanations when you check your answers. Section titles appear on each question.</div>
+    </header>
+
+    <div class="sticky-bar">
+      <div class="controls">
+        <button id="checkAll">Check answers</button>
+        <button id="reset" class="secondary">Reset</button>
+        <button id="showKey" class="secondary">Toggle Answer Key</button>
+        <div class="score" id="scoreBox">Score: — / 40</div>
+      </div>
+      <details>
+        <summary>Instructions</summary>
+        <div class="sub">Pick one answer per question. Click <b>Check answers</b> to get instant feedback with explanations from the PDF. The answer key can be toggled below.</div>
+      </details>
+    </div>
+
+    <div class="grid" id="quiz"></div>
+
+    <h3>Answer Key</h3>
+    <div id="key" class="answer-key" style="display:none"></div>
+
+    <div class="foot">Source: “1️⃣ LAWS OF ARREST (1).pdf” (study aid generated from the user‑provided document).</div>
+  </div>
+
+<script>
+// ==== DATA ================================================================
+const QUESTIONS = [
+  // Section 1️⃣ – Laws of Arrest
+  {section:"Section 1️⃣ – Laws of Arrest", q:"What are the two basic goals of law enforcement?", opts:["Investigation and conviction","Prevention and rehabilitation","Proactive (to prevent crime) and Reactive (to investigate crimes and apprehend the offender)","Enforcement and sentencing"], a:2, exp:"Two basic goals: Proactive: to prevent crime; Reactive: to investigate crimes and apprehend the offender.", cite:"【1️⃣ LAWS OF ARREST】"},
+  {section:"Section 1️⃣ – Laws of Arrest", q:"In an emergency, who may deprive someone of their liberty without judicial approval?", opts:["District attorneys","Police officers","Judges","Corrections officers"], a:1, exp:"Police officers are the only people who, in an emergency, may deprive someone of their liberty without judicial approval.", cite:"【1️⃣ LAWS OF ARREST】"},
+
+  // Section 2️⃣ – Four Sources of Law
+  {section:"Section 2️⃣ – Four Sources of Law", q:"A police officer’s power to arrest is derived from and restricted by which four sources?", opts:["U.S. Constitution; PA Constitution; U.S. & PA Court Decisions; PA Rules of Criminal Procedure","Department policy; City ordinances; PA statutes; Training materials","PA Constitution; Mayor’s directives; Case digests; Patrol guide","U.S. Constitution; 5th Amendment; Civil code; Local orders"], a:0, exp:"The four sources are: U.S. Constitution (4th Amendment), PA Constitution (Article I, Section 8), U.S. and PA court decisions (case law), and PA Rules of Criminal Procedure (statutory law).", cite:"【2️⃣ FOUR SOURCES OF LAW】"},
+  {section:"Section 2️⃣ – Four Sources of Law", q:"Which of the following is NOT one of the four sources of law listed in the document?", opts:["U.S. Constitution","Pennsylvania Constitution","Departmental policy","PA Rules of Criminal Procedure"], a:2, exp:"Departmental policy is not listed among the four sources that govern arrest power in the PDF.", cite:"【2️⃣ FOUR SOURCES OF LAW】"},
+
+  // Section 3️⃣ – Reasonable Suspicion vs Probable Cause
+  {section:"Section 3️⃣ – Reasonable Suspicion vs Probable Cause", q:"\"Any reasonable person would suspect\" describes which standard?", opts:["Probable cause","Reasonable suspicion","Reasonable doubt","Detention authority"], a:1, exp:"Reasonable Suspicion: Means that any reasonable person would suspect a crime was occurring, had occurred, or would occur soon.", cite:"【3️⃣ REASONABLE SUSPICION vs PROBABLE CAUSE】"},
+  {section:"Section 3️⃣ – Reasonable Suspicion vs Probable Cause", q:"\"A reasonable person would believe\" corresponds to:", opts:["Reasonable suspicion","Probable cause","Reasonable doubt","Investigatory detention"], a:1, exp:"Probable Cause: Means that a reasonable person would believe a crime was occurring, had occurred, or would occur.", cite:"【3️⃣ REASONABLE SUSPICION vs PROBABLE CAUSE】"},
+
+  // Section 4️⃣ – Indicators of Probable Cause
+  {section:"Section 4️⃣ – Indicators of Probable Cause", q:"Which statement about probable cause is correct?", opts:["It has rigid technical elements.","It requires a confession.","It involves an examination of all facts and circumstances known to the officer at the time.","Flight alone always establishes probable cause."], a:2, exp:"Probable cause has no technical elements and involves examining all facts and circumstances known to the officer at the time.", cite:"【4️⃣ INDICATORS OF PROBABLE CAUSE】"},
+  {section:"Section 4️⃣ – Indicators of Probable Cause", q:"Fleeing from police alone is:", opts:["Sufficient to establish probable cause to arrest","Never relevant","Insufficient by itself, but flight with additional specific and articulable facts may establish probable cause","Always grounds for a frisk"], a:2, exp:"Fleeing alone is not sufficient; flight plus additional specific and articulable facts may establish probable cause.", cite:"【4️⃣ INDICATORS OF PROBABLE CAUSE】"},
+
+  // Section 5️⃣ – Probable Cause and the Courts
+  {section:"Section 5️⃣ – Probable Cause and the Courts", q:"Courts determine legality of arrest using which test?", opts:["Strict scrutiny","Totality of the Circumstances Test","Bright-line rule","Beyond a reasonable doubt"], a:1, exp:"Courts use the Totality of the Circumstances Test and view facts through the officer’s eyes at the time of arrest.", cite:"【5️⃣ PROBABLE CAUSE AND THE COURTS】"},
+  {section:"Section 5️⃣ – Probable Cause and the Courts", q:"Which cases adopted the Totality of the Circumstances approach?", opts:["Terry v. Ohio and Mapp v. Ohio","Illinois v. Gates and Commonwealth v. Gray","Minnesota v. Olson and Steagald v. U.S.","Commonwealth v. Washington and Commonwealth v. Walls"], a:1, exp:"U.S. Supreme Court: Illinois v. Gates (1983); PA Supreme Court: Commonwealth v. Gray (1985).", cite:"【5️⃣ PROBABLE CAUSE AND THE COURTS】"},
+
+  // Section 6️⃣ – Probable Cause for an Arrest Warrant
+  {section:"Section 6️⃣ – Utilizing Probable Cause for an Arrest Warrant", q:"When must probable cause exist for an arrest warrant?", opts:["At trial","At time of arrest","At the time the arrest warrant is obtained","After Miranda warnings"], a:2, exp:"Probable cause must exist at the time the arrest warrant is obtained.", cite:"【6️⃣ UTILIZING PROBABLE CAUSE FOR AN ARREST WARRANT】"},
+  {section:"Section 6️⃣ – Utilizing Probable Cause for an Arrest Warrant", q:"Under Rule 513’s \"Four Corners Rule\", the issuing authority may consider:", opts:["Only oral statements under oath","Only written facts within the affidavit","Hearsay from reliable sources","Officer’s reputation"], a:1, exp:"Four Corners Rule: Only the written facts within the affidavit may be considered; oral statements cannot be considered.", cite:"【6️⃣ UTILIZING PROBABLE CAUSE FOR AN ARREST WARRANT】"},
+
+  // Section 7️⃣ – Pennsylvania Definition of Arrest
+  {section:"Section 7️⃣ – Pennsylvania Definition of Arrest", q:"According to Commonwealth v. Duncan, an arrest occurs when an officer:", opts:["Reads Miranda rights","Engages in any act showing intent to take a person into custody and subjects them to the officer’s actual will and control","Physically handcuffs a suspect","States \"you are under arrest\""], a:1, exp:"Definition: An arrest occurs when a police officer engages in any act showing an intention to take a person into custody and subjects them to the officer’s actual will and control.", cite:"【7️⃣ PENNSYLVANIA DEFINITION OF ARREST】"},
+  {section:"Section 7️⃣ – Pennsylvania Definition of Arrest", q:"Under the definition in Duncan, words are:", opts:["Required to effect an arrest","Never needed for an arrest","Not required; control alone can convey arrest","Only needed if no physical contact"], a:2, exp:"Even if an officer says nothing, they can convey the impression of arrest; key words: actual will and control.", cite:"【7️⃣ PENNSYLVANIA DEFINITION OF ARREST】"},
+
+  // Section 8️⃣ – Commonwealth v. Chase
+  {section:"Section 8️⃣ – Commonwealth v. Chase", q:"In Commonwealth v. Chase, the court held that a vehicle stop:", opts:["Requires probable cause","May be valid on reasonable suspicion","Requires a warrant","Is unconstitutional without consent"], a:1, exp:"The Pennsylvania Supreme Court held that statute allowing vehicle stops on reasonable suspicion is constitutional.", cite:"【8️⃣ COMMONWEALTH v. CHASE】"},
+
+  // Section 9️⃣ – Mere Encounter
+  {section:"Section 9️⃣ – Mere Encounter", q:"A mere encounter is:", opts:["A seizure","Consensual; a reasonable person feels free to leave","An arrest","A Terry stop"], a:1, exp:"A mere encounter is consensual and the person understands they can decline and walk away.", cite:"【9️⃣ MERE ENCOUNTER】"},
+  {section:"Section 9️⃣ – Mere Encounter", q:"During a mere encounter, an officer may:", opts:["Detain the person briefly","Use threats to gain compliance","Request ID (but the citizen doesn’t have to give it)","Demand identification"], a:2, exp:"The officer may request ID, but may NOT demand it; the citizen may refuse and leave.", cite:"【1. MERE ENCOUNTER (Continued)】"},
+
+  // Section 🔟 – Commonwealth v. Au
+  {section:"Section 🔟 – Commonwealth v. Au", q:"Requesting ID from occupants of a lawfully parked vehicle is:", opts:["Automatically an investigative detention","A mere encounter unless a reasonable person wouldn’t feel free to leave","An arrest","Per se unlawful"], a:1, exp:"Simply asking for ID is a mere encounter; it becomes a detention only if a reasonable person wouldn’t feel free to leave.", cite:"【🔟 COMMONWEALTH v. AU】"},
+
+  // Section 🔍 – Investigatory Detentions
+  {section:"Section 🔍 – Investigatory Detentions", q:"Investigatory detentions (temporary stops) require:", opts:["Probable cause","Reasonable suspicion","A search warrant","Consent"], a:1, exp:"Used to confirm or deny criminal activity and require reasonable suspicion.", cite:"【2. INVESTIGATORY DETENTIONS】"},
+  {section:"Section 🔍 – Investigatory Detentions", q:"Compared to a mere encounter, during an investigatory detention an officer:", opts:["Cannot request ID","May order ID","Must Mirandize immediately","Must show a warrant"], a:1, exp:"Officer can order ID during an investigatory detention.", cite:"【2. INVESTIGATORY DETENTIONS】"},
+
+  // Section ✋ – The Terry Stop
+  {section:"Section ✋ – The Terry Stop", q:"Under Terry v. Ohio, a stop requires ___ and a frisk requires ___", opts:["Probable cause; probable cause","Reasonable suspicion; reasonable suspicion of being armed & dangerous","Consent; warrant","Reasonable suspicion; probable cause"], a:1, exp:"Stop: reasonable suspicion of crime. Frisk: reasonable fear the person is armed & dangerous.", cite:"【3. THE TERRY STOP】"},
+
+  // Section ⚖️ – Lawfulness
+  {section:"Section ⚖️ – Lawfulness", q:"Courts assess the lawfulness of a detention by considering:", opts:["Officer’s seniority","Length of detention and methods used","Number of officers present","Suspect’s prior record"], a:1, exp:"Courts check the length of detention and the methods used; both must be reasonable and not excessive.", cite:"【4. LAWFULNESS】"},
+
+  // Section 🔫 – Frisk Legality
+  {section:"Section 🔫 – Frisk Legality", q:"A frisk is limited to:", opts:["Finding contraband","Finding weapons; if no weapon is felt, the frisk must stop","Searching containers","Full search incident to arrest"], a:1, exp:"Frisk is for weapons only; if no weapon, the frisk must stop immediately.", cite:"【5. FRISK LEGALITY】"},
+
+  // Section 🪫 – Frisk & Plain Feel
+  {section:"Section 🪫 – Frisk & Plain Feel", q:"Plain Feel Doctrine permits seizure when:", opts:["Officer squeezes to confirm contraband","Officer instantly recognizes contraband without manipulation","Officer suspects but must probe to be sure","The item is heavy"], a:1, exp:"If the officer instantly recognizes contraband during a lawful pat‑down, it may be seized; no poking or squeezing.", cite:"【6. FRISK AND PLAIN FEEL】"},
+  {section:"Section 🪫 – Frisk & Plain Feel", q:"In Minnesota v. Dickerson, the frisk was unlawful because:", opts:["No reasonable suspicion existed","The officer used a flashlight","The officer manipulated a non‑weapon item to confirm drugs","The suspect refused ID"], a:2, exp:"Once the officer knew the item was not a weapon, further squeezing/manipulation to identify drugs violated the Fourth Amendment.", cite:"【6. FRISK AND PLAIN FEEL】"},
+
+  // Section 🔒 – Custodial Detention / Arrest
+  {section:"Section 🔒 – Custodial Detention / Arrest", q:"Custodial detention/arrest requires:", opts:["Reasonable suspicion","Probable cause","A warrant in all cases","Miranda warnings before handcuffing"], a:1, exp:"An officer needs probable cause to arrest; the arrestee is under the officer’s control and must obey commands (except incriminating questions).", cite:"【7. CUSTODIAL DETENTION / ARREST】"},
+
+  // Section 🏠 – Warrantless Arrest Inside a Residence
+  {section:"Section 🏠 – Warrantless Arrest Inside a Residence", q:"Under U.S. v. Santana, entry was lawful because:", opts:["Police had a search warrant","The suspect was initially in a public place (doorway) and retreated; officers pursued (hot pursuit)","Neighbors consented","It was daytime"], a:1, exp:"Santana was in the doorway (public), ran inside, and officers followed in hot pursuit; warrantless entry was upheld.", cite:"【8. WARRANTLESS ARREST INSIDE A RESIDENCE】"},
+  {section:"Section 🏠 – Warrantless Arrest Inside a Residence", q:"Which is NOT listed as an exception allowing entry?", opts:["Exigent circumstances","Hot pursuit","Consent","Officer curiosity"], a:3, exp:"The listed exceptions are Exigent Circumstances, Hot Pursuit, and Consent.", cite:"【8. WARRANTLESS ARREST INSIDE A RESIDENCE】"},
+
+  // Section 🧩 – Factors for Warrantless Arrest in a Residence
+  {section:"Section 🧩 – Factors for Warrantless Arrest in a Residence", q:"Which factor is NOT among those weighed to justify warrantless entry?", opts:["Risk of escape","Time of entry","Destruction of evidence risk","Officer’s prior arrest count"], a:3, exp:"Factors include risk of escape, time of entry, destruction of evidence, and whether entry was peaceful.", cite:"【9. FACTORS FOR WARRANTLESS ARREST IN A RESIDENCE】"},
+
+  // Section 🚨 – Warrantless Felony Arrests
+  {section:"Section 🚨 – Warrantless Felony Arrests", q:"Warrantless felony arrest is authorized when:", opts:["Officer later learns details from a third party","The offense is in view (detectable by senses) or during fresh pursuit","An anonymous tip claims a felony","A confession is promised"], a:1, exp:"Can arrest without a warrant for felonies if the crime is in view (detectable by senses) or during fresh/fresh pursuit (including arriving during flight).", cite:"【10. WARRANTLESS FELONY ARRESTS】"},
+
+  // Section 📘 – Exceptions to Warrantless Felony Arrests
+  {section:"Section 📘 – Exceptions to Warrantless Felony Arrests", q:"Which statement reflects the exception regarding an arrestee’s home?", opts:["Forced entry into an arrestee’s home for a felony is always authorized","Warrantless felony arrests inside an arrestee’s home are not authorized absent exigent circumstances","A traffic citation authorizes residential entry","Fresh pursuit never applies indoors"], a:1, exp:"Warrantless felony arrests involving nonconsensual or forced entry into the arrestee’s home are not authorized; an arrest warrant (or exigent circumstances) is required.", cite:"【EXCEPTIONS TO WARRANTLESS FELONY ARRESTS】"},
+  {section:"Section 📘 – Exceptions to Warrantless Felony Arrests", q:"The acronym HAVP helps recall exigent circumstances meaning:", opts:["Hot pursuit, Armed & dangerous person, Violent crime in progress, Person in need of immediate assistance","Hold, Assess, Verify, Proceed","Help a Vulnerable Person","Hot area, Armed police, Valid permit"], a:0, exp:"HAVP → Hot pursuit; Armed & dangerous person; Violent crime in progress; Person in need of immediate police/medical assistance.", cite:"【EXCEPTIONS TO WARRANTLESS FELONY ARRESTS】"},
+
+  // Section 🏠 – Officers Legally in an Arrestee’s Home
+  {section:"Section 🏠 – Officers Legally in an Arrestee’s Home", q:"Officers already legally inside an arrestee’s home may:", opts:["Only observe until a new warrant is obtained","Make a warrantless arrest as if the arrestee were outside","Detain but not arrest","Search closed containers without consent"], a:1, exp:"Officers legally inside (invitation, warrant service, aiding someone) may make a warrantless arrest as if outside.", cite:"【OFFICERS LEGALLY IN AN ARRESTEE’S HOME】"},
+  {section:"Section 🏠 – Officers Legally in an Arrestee’s Home", q:"IWA (Inside With Authority) stands for:", opts:["Implied Warrant Authority","Inside With Authority — Invited, Warrant service, Aiding a person in need","Immediate Warrant Action","Internal Writ Authorization"], a:1, exp:"Memory tip: IWA = Invited; Warrant service; Aiding person needing help.", cite:"【OFFICERS LEGALLY IN AN ARRESTEE’S HOME】"},
+  {section:"Section 🏠 – Officers Legally in an Arrestee’s Home", q:"In Commonwealth v. Moye, the court upheld entry because:", opts:["Police forced entry without basis","The initial undercover entry gave implied consent for the backup entry","No warrant was ever required in residences","The suspect confessed at the door"], a:1, exp:"Moye: Undercover entry provided implied consent for the subsequent backup entry; entry was valid.", cite:"【OFFICERS LEGALLY IN AN ARRESTEE’S HOME】"},
+
+  // Section 🏡 – Arrest in a 3rd Party Home
+  {section:"Section 🏡 – Arrest in a 3rd Party Home", q:"When the person to be arrested is in another person’s dwelling, officers generally need:", opts:["Only an arrest warrant for the suspect","A search warrant (even if officers have an arrest warrant for the suspect)","Verbal permission from a neighbor","Reasonable suspicion only"], a:1, exp:"When the person is in a third party home, a search warrant is required.", cite:"【ARREST IN A 3RD PARTY HOME】"},
+  {section:"Section 🏡 – Arrest in a 3rd Party Home", q:"In Minnesota v. Olson, entry was illegal because:", opts:["The guest lacked privacy rights","Police entered without a warrant; an overnight guest has a reasonable expectation of privacy","Police had a search warrant","It occurred outside"], a:1, exp:"Olson: An overnight guest has a reasonable expectation of privacy; warrantless entry was illegal.", cite:"【ARREST IN A 3RD PARTY HOME】"},
+  {section:"Section 🏡 – Arrest in a 3rd Party Home", q:"Steagald v. U.S. held that:", opts:["An arrest warrant authorizes entry into any home","An arrest warrant does not authorize entry into a third party’s home; a search warrant is required","Consent is never valid","A guest has no privacy rights"], a:1, exp:"Police entered a third party home with only an arrest warrant; Court held a separate search warrant is needed.", cite:"【ARREST IN A 3RD PARTY HOME】"},
+  {section:"Section 🏡 – Arrest in a 3rd Party Home", q:"Commonwealth v. Romero (2018) clarified that executing an arrest warrant at a home requires:", opts:["Any warrant is sufficient","A search warrant or clear probable cause the suspect lives there and is present","Only officer belief","Community caretaking"], a:1, exp:"PA Supreme Court: Entry must be authorized by a search warrant reflecting probable cause to search that home, or clear probable cause suspect lives there and is present.", cite:"【ARREST IN A 3RD PARTY HOME】"},
+  {section:"Section 🏡 – Arrest in a 3rd Party Home", q:"The mnemonic \"Search Warrant for a Stranger’s House\" helps remember:", opts:["Exigent circumstances rule","Third‑party home entry requires a search warrant","Consent doctrine","Plain view"], a:1, exp:"Mnemonic in the study guide: Search = Stranger — you need a search warrant to enter someone else’s (third party) home.", cite:"【ARREST IN A 3RD PARTY HOME】"},
+
+  // Coverage/back to earlier for total 40
+  {section:"Section 4️⃣ – Indicators of Probable Cause", q:"Flight coupled with a proper physical description may:", opts:["Never establish probable cause","Create probable cause","Only justify a mere encounter","Always mandate arrest"], a:1, exp:"Flight coupled with additional specific and articulable facts — including a proper physical description — may create probable cause.", cite:"【4️⃣ INDICATORS OF PROBABLE CAUSE】"},
+  {section:"Section 5️⃣ – Probable Cause and the Courts", q:"Courts view facts and circumstances:", opts:["From a judge’s subjective perspective","As viewed through the officer’s eyes at the time of the arrest","Only after trial","Strictly by written policy"], a:1, exp:"Courts view the facts and circumstances as viewed through the officer’s eyes at the time of the arrest.", cite:"【5️⃣ PROBABLE CAUSE AND THE COURTS】"},
+  {section:"Section 6️⃣ – Utilizing Probable Cause for an Arrest Warrant", q:"Affidavits supporting arrest warrants must be:", opts:["Unsigned but accurate","Sworn to by the affiant before the issuing authority (in person or via communication technology)","Approved by defense","Accompanied by oral testimony"], a:1, exp:"Probable cause must be presented on an affidavit, sworn to by the affiant, before the issuing authority (in person or through communication technology).", cite:"【6️⃣ UTILIZING PROBABLE CAUSE FOR AN ARREST WARRANT】"},
+  {section:"Section 9️⃣ – Mere Encounter", q:"\"Free to go, free to say no\" best describes:", opts:["Investigatory detention","Arrest","Mere encounter","Search incident to arrest"], a:2, exp:"Mnemonic from the guide: If the person can walk away anytime, it’s a mere encounter.", cite:"【1. MERE ENCOUNTER (Continued)】"},
+  {section:"Section ✋ – The Terry Stop", q:"Which pairing is correct?", opts:["Stop = fear; Frisk = suspicion","Stop = suspicion; Frisk = fear","Stop = probable cause; Frisk = consent","Stop = warrant; Frisk = warrant"], a:1, exp:"Memory tip: “Stop = suspicion 👀, Frisk = fear 😨.”", cite:"【3. THE TERRY STOP】"},
+  {section:"Section ⚖️ – Lawfulness", q:"A detention may be unlawful if:", opts:["It’s brief and gentle","Its length is unreasonable or the methods are excessive","The suspect is cooperative","There are two officers present"], a:1, exp:"Courts check: length of detention must be reasonable; methods must be proper and not excessive.", cite:"【4. LAWFULNESS】"},
+  {section:"Section 🏠 – Warrantless Arrest Inside a Residence", q:"Which phrase captures the hot pursuit idea from Santana?", opts:["The door ends the chase","If they’re chasing you hot — the door won’t stop","Pursuit must stop at threshold","Only felony warrants allow entry"], a:1, exp:"Memory tip in guide: “If they’re chasing you hot — the door won’t stop.”", cite:"【8. WARRANTLESS ARREST INSIDE A RESIDENCE】"},
+  {section:"Section 📘 – Exceptions to Warrantless Felony Arrests", q:"Which of these is an example of exigent circumstances?", opts:["Officer curiosity","Person in need of immediate police/medical assistance","A minor traffic violation yesterday","Desire to question a witness"], a:1, exp:"Exigent circumstances include: person in need of immediate police/medical assistance (among others in HAVP).", cite:"【EXCEPTIONS TO WARRANTLESS FELONY ARRESTS】"},
+  {section:"Section 🏡 – Arrest in a 3rd Party Home", q:"When executing an arrest warrant, police may make additional arrests inside a third party home only if:", opts:["They have consent from a neighbor","Entry was made pursuant to a search warrant","They announce loudly","They saw the suspect outside earlier"], a:1, exp:"When looking for the subject of an arrest warrant in a third party home, police may only make additional arrests inside if entry was made pursuant to a search warrant.", cite:"【ARREST IN A 3RD PARTY HOME】"}
+];
+
+// ==== RENDER ==============================================================
+const quizEl = document.getElementById('quiz');
+const keyEl = document.getElementById('key');
+
+function render(){
+  quizEl.innerHTML = '';
+  QUESTIONS.forEach((item, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.index = idx;
+
+    const head = document.createElement('div');
+    head.className = 'qhead';
+    head.innerHTML = `<span class="badge">${item.section}</span><span style="color:var(--muted)">Q${idx+1}</span>`;
+
+    const q = document.createElement('div');
+    q.className = 'qtext';
+    q.textContent = item.q;
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    item.opts.forEach((opt, j)=>{
+      const id = `q${idx}_o${j}`;
+      const lab = document.createElement('label');
+      lab.className = 'opt';
+      lab.innerHTML = `<input type="radio" name="q${idx}" id="${id}" value="${j}" /> <div><b>${String.fromCharCode(65+j)}.</b> ${opt}</div>`;
+      opts.appendChild(lab);
+    });
+
+    const ex = document.createElement('div');
+    ex.className = 'explain';
+    ex.id = `ex${idx}`;
+    ex.innerHTML = `<div><b>Explanation</b>: ${item.exp}</div><div style="margin-top:6px;color:#8aa7c7">Source: ${item.cite}</div>`;
+
+    card.appendChild(head);
+    card.appendChild(q);
+    card.appendChild(opts);
+    card.appendChild(ex);
+    quizEl.appendChild(card);
+  });
+}
+
+render();
+
+// ==== LOGIC ===============================================================
+function checkAll(){
+  let correct=0;
+  const cards = [...document.querySelectorAll('.card')];
+  cards.forEach((card)=>{
+    const idx = Number(card.dataset.index);
+    const chosen = card.querySelector('input[type=radio]:checked');
+    const explanation = card.querySelector('.explain');
+    card.classList.remove('correct','incorrect');
+
+    if(!chosen){
+      explanation.style.display = 'block';
+      explanation.classList.add('bad');
+      explanation.classList.remove('ok');
+      return; // unanswered counts as wrong
+    }
+
+    const val = Number(chosen.value);
+    if(val === QUESTIONS[idx].a){
+      correct++;
+      explanation.style.display = 'block';
+      explanation.classList.remove('bad');
+      explanation.classList.add('ok');
+      card.classList.add('correct');
+    }else{
+      explanation.style.display = 'block';
+      explanation.classList.remove('ok');
+      explanation.classList.add('bad');
+      card.classList.add('incorrect');
+    }
+  });
+  document.getElementById('scoreBox').textContent = `Score: ${correct} / ${QUESTIONS.length}`;
+  buildKey();
+}
+
+function resetAll(){
+  document.querySelectorAll('input[type=radio]').forEach(i=>{i.checked=false});
+  document.querySelectorAll('.explain').forEach(e=>{e.style.display='none'; e.classList.remove('ok','bad')});
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('correct','incorrect'));
+  document.getElementById('scoreBox').textContent = 'Score: — / 40';
+}
+
+function buildKey(){
+  const lines = QUESTIONS.map((q,i)=>`Q${i+1}: ${String.fromCharCode(65+q.a)} (${q.section})`);
+  keyEl.textContent = lines.join('\n');
+}
+
+// ==== EVENTS ==============================================================
+const checkBtn = document.getElementById('checkAll');
+const resetBtn = document.getElementById('reset');
+const keyBtn = document.getElementById('showKey');
+
+checkBtn.addEventListener('click', checkAll);
+resetBtn.addEventListener('click', resetAll);
+keyBtn.addEventListener('click', ()=>{ keyEl.style.display = keyEl.style.display==='none' ? 'block' : 'none'; });
+</script>
+</body>
+</html>
